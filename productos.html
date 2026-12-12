@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dulce Rincón – Productos</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="menu"></div>
+<main id="contenido">
+
+<section class="container mt-5">
+  <h1 class="mb-4" data-i18n="productos_titulo"></h1>
+  <div class="filtro mb-3" id="filtros"></div>
+  <div class="row g-4" id="lista"></div>
+  <a class="btn btn-cafe mt-4" href="contacto.html" data-i18n="btn_hacer_pedido"></a>
+</section>
+</main>
+<div id="pie"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="js/comun.js"></script>
+<script>
+
+let lista = [];
+function pintar(cat) {
+  $('#filtros .btn').removeClass('activo').filter('[data-cat="' + cat + '"]').addClass('activo');
+  $.getJSON('Controllers/productos.php', { idioma: DR.idioma, categoria: cat || '' }).done(function (r) {
+    lista = r.productos;
+    const puedeComprar = !DR.usuario || DR.usuario.rol === 'cliente';
+    $('#lista').html(lista.map(p => tarjetaProducto(p, puedeComprar)).join(''));
+    enlazarAgregar(lista);
+  });
+}
+iniciarPagina(function () {
+  $.getJSON('Controllers/categorias.php', { idioma: DR.idioma }).done(function (r) {
+    $('#filtros').html('<button class="btn btn-contorno btn-sm activo" data-cat="">' + esc(t('filtro_todos')) + '</button>' +
+      r.categorias.map(c => '<button class="btn btn-contorno btn-sm" data-cat="' + c.id + '">' + esc(c.nombre) + '</button>').join(''));
+    $('#filtros').on('click', '.btn', function () { pintar($(this).data('cat')); });
+    pintar('');
+  });
+});
+</script>
+</body>
+</html>

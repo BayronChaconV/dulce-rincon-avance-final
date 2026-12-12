@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dulce Rincón – Registro</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="menu"></div>
+<main id="contenido">
+
+<section class="container mt-5" style="max-width:480px">
+  <div class="caja-info">
+    <h1 class="h3 mb-3" data-i18n="registro_titulo"></h1>
+    <form id="formRegistro" novalidate>
+      <div class="mb-3"><label class="form-label" for="nombre" data-i18n="lbl_nombre"></label>
+        <input class="form-control" id="nombre" name="nombre" maxlength="80"></div>
+      <div class="mb-3"><label class="form-label" for="correo" data-i18n="lbl_correo"></label>
+        <input class="form-control" type="email" id="correo" name="correo" maxlength="120"></div>
+      <div class="mb-3"><label class="form-label" for="telefono" data-i18n="lbl_telefono"></label>
+        <input class="form-control" id="telefono" name="telefono" maxlength="20"></div>
+      <div class="mb-3"><label class="form-label" for="password" data-i18n="lbl_password"></label>
+        <input class="form-control" type="password" id="password" name="password" autocomplete="new-password"></div>
+      <div class="mb-3"><label class="form-label" for="password2" data-i18n="lbl_password2"></label>
+        <input class="form-control" type="password" id="password2" name="password2" autocomplete="new-password"></div>
+      <button class="btn btn-rosa w-100" type="submit" data-i18n="btn_registro"></button>
+      <div id="resultado" class="mt-3"></div>
+    </form>
+    <p class="mt-3 mb-0"><span data-i18n="registro_con_cuenta"></span> <a href="login.html" data-i18n="nav_login"></a></p>
+  </div>
+</section>
+</main>
+<div id="pie"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="js/comun.js"></script>
+<script>
+
+iniciarPagina(function () {
+  $('#formRegistro').on('submit', function (e) {
+    e.preventDefault();
+    $.ajax({ url: 'Controllers/registro.php', method: 'POST', data: new FormData(this),
+             processData: false, contentType: false, dataType: 'json' })
+      .done(function () {
+        $('#resultado').html('<div class="alert alert-success">' + esc(t('registro_ok')) + '</div>');
+        setTimeout(() => location.href = 'login.html', 1200);
+      })
+      .fail(function (x) {
+        const k = (x.responseJSON && x.responseJSON.error) || 'err_generico';
+        $('#resultado').html('<div class="alert alert-danger">' + esc(t(k)) + '</div>');
+      });
+  });
+});
+</script>
+</body>
+</html>

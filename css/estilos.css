@@ -1,0 +1,70 @@
+/* Dulce Rincon estilos del prototipo (paleta tomada del Figma de Avance I) */
+
+:root {
+  --crema: #fff7f2;
+  --rosa: #d96b8b;
+  --rosa-oscuro: #c2557a;
+  --rosa-claro: #fbe3ea;
+  --cafe: #5b3a29;
+  --bs-body-bg: var(--crema);
+  --bs-body-color: var(--cafe);
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+body { background: var(--crema); color: var(--cafe); }
+h1, h2, h3, h4, h5 { color: var(--cafe); font-weight: 700; }
+a { color: var(--rosa-oscuro); }
+
+.navbar-dr { background: #fff; border-bottom: 1px solid var(--rosa-claro); }
+.navbar-dr .navbar-brand { color: var(--rosa); font-weight: 800; font-size: 1.4rem; }
+.navbar-dr .nav-link { color: var(--cafe); font-weight: 500; }
+.navbar-dr .nav-link.active, .navbar-dr .nav-link:hover { color: var(--rosa); }
+
+.btn-rosa { background: var(--rosa); border-color: var(--rosa); color: #fff; border-radius: 999px; padding-inline: 1.4rem; font-weight: 600; }
+.btn-rosa:hover, .btn-rosa:focus { background: var(--rosa-oscuro); border-color: var(--rosa-oscuro); color: #fff; }
+.btn-contorno { border: 2px solid var(--rosa); color: var(--rosa-oscuro); border-radius: 999px; font-weight: 600; background: transparent; }
+.btn-contorno:hover { background: var(--rosa-claro); color: var(--cafe); }
+
+.hero { background: var(--crema); padding: 3rem 0; }
+.hero .etiqueta { color: var(--rosa-oscuro); font-weight: 700; letter-spacing: .12em; font-size: .85rem; }
+.hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; }
+.hero img { border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(91, 58, 41, .18); }
+
+.tarjeta-prod { border: 0; border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 4px 16px rgba(91, 58, 41, .10); height: 100%; }
+.tarjeta-prod img { aspect-ratio: 4 / 3; object-fit: cover; }
+.precio { color: var(--rosa-oscuro); font-weight: 800; font-size: 1.15rem; }
+
+.caja-info { background: #fff; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 16px rgba(91, 58, 41, .08); }
+.icono-circulo { width: 3rem; height: 3rem; border-radius: 50%; background: var(--rosa-claro); color: var(--rosa-oscuro);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+.img-redonda { border-radius: 1.25rem; box-shadow: 0 8px 24px rgba(91, 58, 41, .15); }
+
+.form-control, .form-select { border-color: #e7cfd6; background: #fff; }
+.form-control:focus, .form-select:focus { border-color: var(--rosa); box-shadow: 0 0 0 .2rem rgba(217, 107, 139, .25); }
+
+.filtro .btn { margin: 0 .25rem .5rem 0; }
+.filtro .btn.activo { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+
+.pie { background: var(--cafe); color: var(--crema); padding: 2.5rem 0 1.5rem; margin-top: 4rem; }
+.pie a { color: var(--rosa-claro); }
+.pie h5 { color: var(--rosa-claro); }
+
+.badge-carrito { background: var(--rosa); }
+.nav-tabs .nav-link { color: var(--cafe); }
+.nav-tabs .nav-link.active { color: var(--rosa-oscuro); font-weight: 700; }
+.estado-pendiente { background: #ffe9a8; color: #5b3a29; }
+.estado-confirmado { background: #cfe8ff; color: #1b3a57; }
+.estado-entregado { background: #cdeed6; color: #1d4a2b; }
+.estado-cancelado { background: #f3cccc; color: #6b1f1f; }
+.tabla-dr th { color: var(--cafe); background: var(--rosa-claro); }
+@media (max-width: 575.98px) { .hero { padding: 2rem 0; } }
+.form-check-input:checked { background-color: var(--rosa); border-color: var(--rosa); }
+.form-check-input:focus { border-color: var(--rosa); box-shadow: 0 0 0 .2rem rgba(217,107,139,.25); }
+.seccion-blanca { background: #fff; padding: 3rem 0; margin-top: 3rem; }
+.banda-rosa { background: var(--rosa-claro); padding: 3rem 0; text-align: center; margin-top: 0; margin-bottom: -4rem; }
+.btn-cafe { background: var(--cafe); border-color: var(--cafe); color: #fff; border-radius: 999px; padding-inline: 1.4rem; font-weight: 600; }
+.btn-cafe:hover, .btn-cafe:focus { background: #43291c; border-color: #43291c; color: #fff; }
+.btn-blanco { background: #fff; border: 1px solid #e7cfd6; color: var(--cafe); border-radius: 999px; padding-inline: 1.4rem; font-weight: 600; }
+.btn-blanco:hover { background: var(--rosa-claro); color: var(--cafe); }
+.caja-rosa { background: var(--rosa-claro); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 16px rgba(91, 58, 41, .08); }
+.tarjeta-prod { border: 1px solid #f0dde2; }

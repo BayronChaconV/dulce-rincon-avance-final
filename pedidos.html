@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dulce Rincón – Mis pedidos</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="menu"></div>
+<main id="contenido">
+
+<section class="container mt-5">
+  <h1 class="mb-4" data-i18n="pedidos_titulo"></h1>
+  <div id="listaPedidos"></div>
+</section>
+</main>
+<div id="pie"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="js/comun.js"></script>
+<script>
+
+iniciarPagina(function () {
+  $.getJSON('Controllers/mis_pedidos.php', { idioma: DR.idioma }).done(function (r) {
+    if (!r.pedidos.length) { $('#listaPedidos').html('<p>' + esc(t('pedidos_vacio')) + '</p>'); return; }
+    $('#listaPedidos').html(r.pedidos.map(p => `
+      <div class="caja-info mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <strong>${esc(t('col_numero'))} ${p.id}</strong>
+          <span>${esc(formatoFecha(p.fecha))}</span>
+          <span class="badge estado-${p.estado}">${esc(t('estado_' + p.estado))}</span>
+          <strong>${formatoPrecio(p.total)}</strong></div>
+        <ul class="mb-0 mt-2">${p.lineas.map(l => `<li>${l.cantidad} × ${esc(l.nombre)} — ${formatoPrecio(l.precio_unitario)}</li>`).join('')}</ul>
+        ${p.notas ? `<small class="text-muted">${esc(p.notas)}</small>` : ''}
+      </div>`).join(''));
+    aplicarTextos();
+  });
+}, 'cliente');
+</script>
+</body>
+</html>

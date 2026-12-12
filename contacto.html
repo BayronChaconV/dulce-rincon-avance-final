@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dulce Rincón – Contacto</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="menu"></div>
+<main id="contenido">
+
+<section class="hero"><div class="container">
+  <h1 class="mb-4" data-i18n="contacto_titulo"></h1>
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="caja-info">
+        <form id="formContacto" novalidate>
+          <div class="mb-3"><label class="form-label" for="nombre" data-i18n="lbl_nombre"></label>
+            <input class="form-control" id="nombre" name="nombre" maxlength="80" data-i18n-placeholder="ph_nombre"></div>
+          <div class="mb-3"><label class="form-label" for="correo" data-i18n="lbl_correo"></label>
+            <input class="form-control" type="email" id="correo" name="correo" maxlength="120" data-i18n-placeholder="ph_correo"></div>
+          <div class="mb-3"><label class="form-label" for="telefono" data-i18n="lbl_telefono"></label>
+            <input class="form-control" id="telefono" name="telefono" maxlength="20" data-i18n-placeholder="ph_telefono"></div>
+          <div class="mb-3"><label class="form-label" for="mensaje" data-i18n="lbl_mensaje"></label>
+            <textarea class="form-control" id="mensaje" name="mensaje" rows="4" maxlength="1000" data-i18n-placeholder="ph_mensaje"></textarea></div>
+          <button class="btn btn-rosa" type="submit" data-i18n="btn_enviar"></button>
+          <div id="resultado" class="mt-3"></div>
+        </form>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="caja-rosa">
+        <h2 class="h4 mb-3" data-i18n="info_titulo"></h2>
+        <p class="mb-1 small" data-i18n="lbl_telefono"></p>
+        <p class="fw-bold" data-cfg="telefono"></p>
+        <p class="mb-1 small" data-i18n="lbl_correo"></p>
+        <p class="fw-bold" data-cfg="correo"></p>
+        <p class="mb-1 small" data-i18n="info_horario"></p>
+        <p class="fw-bold" data-i18n="info_horario_valor"></p>
+        <p class="mb-1 small" data-i18n="info_direccion"></p>
+        <p class="fw-bold mb-0" data-i18n="info_direccion_valor"></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<div id="pie"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="js/comun.js"></script>
+<script>
+
+iniciarPagina(function () {
+  $('#formContacto').on('submit', function (e) {
+    e.preventDefault();
+    $.ajax({ url: 'Controllers/contacto.php', method: 'POST', data: new FormData(this),
+             processData: false, contentType: false, dataType: 'json' })
+      .done(function () {
+        $('#resultado').html('<div class="alert alert-success">' + esc(t('contacto_ok')) + '</div>');
+        $('#formContacto')[0].reset();
+      })
+      .fail(function (x) {
+        const k = (x.responseJSON && x.responseJSON.error) || 'err_generico';
+        $('#resultado').html('<div class="alert alert-danger">' + esc(t(k)) + '</div>');
+      });
+  });
+});
+</script>
+</body>
+</html>

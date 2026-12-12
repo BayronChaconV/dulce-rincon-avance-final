@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dulce Rincón – Administración</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div id="menu"></div>
+<main id="contenido">
+
+<section class="container mt-5">
+  <h1 class="mb-4" data-i18n="admin_titulo"></h1>
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabProd" data-i18n="admin_tab_productos"></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPed" data-i18n="admin_tab_pedidos"></button></li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="tabProd">
+      <button class="btn btn-rosa mb-3" id="btnNuevo" data-i18n="admin_nuevo"></button>
+      <div class="table-responsive"><table class="table tabla-dr align-middle"><thead><tr>
+        <th>ID</th><th data-i18n="admin_nombre_es"></th><th data-i18n="admin_nombre_en"></th><th data-i18n="admin_precio"></th><th data-i18n="admin_activo"></th><th></th></tr></thead>
+        <tbody id="filasProd"></tbody></table></div>
+    </div>
+    <div class="tab-pane fade" id="tabPed"><div id="listaPed"></div></div>
+  </div>
+</section>
+<div class="modal fade" id="modalProd" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><form id="formProd">
+  <div class="modal-header"><h5 class="modal-title" id="tituloProd"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div class="row g-3">
+    <input type="hidden" id="p_id">
+    <div class="col-md-6"><label class="form-label" data-i18n="admin_nombre_es"></label><input class="form-control" id="p_nes" required></div>
+    <div class="col-md-6"><label class="form-label" data-i18n="admin_nombre_en"></label><input class="form-control" id="p_nen" required></div>
+    <div class="col-md-6"><label class="form-label" data-i18n="admin_desc_es"></label><textarea class="form-control" id="p_des" rows="2" required></textarea></div>
+    <div class="col-md-6"><label class="form-label" data-i18n="admin_desc_en"></label><textarea class="form-control" id="p_den" rows="2" required></textarea></div>
+    <div class="col-md-4"><label class="form-label" data-i18n="admin_precio"></label><input class="form-control" type="number" min="0" step="0.01" id="p_precio" required></div>
+    <div class="col-md-4"><label class="form-label" data-i18n="admin_categoria"></label><select class="form-select" id="p_cat"></select></div>
+    <div class="col-md-4"><label class="form-label" data-i18n="admin_imagen"></label><input class="form-control" id="p_img" placeholder="img/archivo.jpg"></div>
+    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="p_dest"><label class="form-check-label" for="p_dest" data-i18n="admin_destacado"></label></div></div>
+  </div><div id="msgProd" class="mt-3"></div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-contorno" data-bs-dismiss="modal" data-i18n="btn_cerrar"></button>
+    <button type="submit" class="btn btn-rosa" data-i18n="admin_guardar"></button></div>
+</form></div></div></div>
+</main>
+<div id="pie"></div>
+<script src="lib/jquery.min.js"></script>
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="js/comun.js"></script>
+<script>
+
+let productos = [];
+const ESTADOS = ['pendiente', 'confirmado', 'entregado', 'cancelado'];
+
+function cargarProductos() {
+  $.getJSON('Controllers/admin_productos.php').done(function (r) {
+    productos = r.productos;
+    $('#filasProd').html(productos.map(p => `<tr>
+      <td>${p.id}</td><td>${esc(p.nombre_es)}</td><td>${esc(p.nombre_en)}</td><td>${formatoPrecio(p.precio)}</td>
+      <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" data-activo="${p.id}" ${p.activo == 1 ? 'checked' : ''}></div></td>
+      <td><button class="btn btn-contorno btn-sm" data-editar="${p.id}">${esc(t('admin_editar_btn'))}</button></td></tr>`).join(''));
+  });
+}
+function cargarPedidos() {
+  $.getJSON('Controllers/admin_pedidos.php', { idioma: DR.idioma }).done(function (r) {
+    if (!r.pedidos.length) { $('#listaPed').html('<p>' + esc(t('admin_sin_datos')) + '</p>'); return; }
+    $('#listaPed').html(r.pedidos.map(p => `<div class="caja-info mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong>${esc(t('col_numero'))} ${p.id}</strong><span>${esc(p.cliente)} (${esc(p.correo)})</span>
+        <span>${esc(formatoFecha(p.fecha))}</span><strong>${formatoPrecio(p.total)}</strong>
+        <select class="form-select form-select-sm w-auto" data-estado="${p.id}">
+          ${ESTADOS.map(e => `<option value="${e}" ${e === p.estado ? 'selected' : ''}>${esc(t('estado_' + e))}</option>`).join('')}</select></div>
+      <ul class="mb-0 mt-2">${p.lineas.map(l => `<li>${l.cantidad} × ${esc(l.nombre)}</li>`).join('')}</ul>
+      ${p.notas ? `<small class="text-muted">${esc(p.notas)}</small>` : ''}</div>`).join(''));
+  });
+}
+function abrirProducto(p) {
+  $('#tituloProd').text(t(p ? 'admin_editar' : 'admin_nuevo'));
+  $('#msgProd').empty();
+  $('#p_id').val(p ? p.id : '');
+  $('#p_nes').val(p ? p.nombre_es : ''); $('#p_nen').val(p ? p.nombre_en : '');
+  $('#p_des').val(p ? p.desc_es : ''); $('#p_den').val(p ? p.desc_en : '');
+  $('#p_precio').val(p ? p.precio : ''); $('#p_cat').val(p ? p.id_categoria : $('#p_cat option:first').val());
+  $('#p_img').val(p ? (p.imagen || '') : ''); $('#p_dest').prop('checked', p ? p.destacado == 1 : false);
+  bootstrap.Modal.getOrCreateInstance('#modalProd').show();
+}
+iniciarPagina(function () {
+  $.getJSON('Controllers/categorias.php', { idioma: DR.idioma }).done(function (r) {
+    $('#p_cat').html(r.categorias.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join(''));
+  });
+  cargarProductos(); cargarPedidos();
+  $('#btnNuevo').on('click', () => abrirProducto(null));
+  $('#filasProd').on('click', '[data-editar]', function () { abrirProducto(productos.find(p => p.id === $(this).data('editar'))); });
+  $('#filasProd').on('change', '[data-activo]', function () {
+    $.ajax({ url: 'Controllers/admin_productos.php', method: 'POST', contentType: 'application/json',
+      data: JSON.stringify({ accion: 'activar', id: $(this).data('activo'), activo: this.checked }) });
+  });
+  $('#listaPed').on('change', '[data-estado]', function () {
+    $.ajax({ url: 'Controllers/admin_pedidos.php', method: 'POST', contentType: 'application/json',
+      data: JSON.stringify({ id: $(this).data('estado'), estado: this.value }) });
+  });
+  $('#formProd').on('submit', function (e) {
+    e.preventDefault();
+    const id = $('#p_id').val();
+    $.ajax({ url: 'Controllers/admin_productos.php', method: 'POST', contentType: 'application/json', dataType: 'json',
+      data: JSON.stringify({ accion: id ? 'editar' : 'crear', id: id, id_categoria: $('#p_cat').val(), precio: $('#p_precio').val(),
+        imagen: $('#p_img').val(), destacado: $('#p_dest').is(':checked'),
+        nombre_es: $('#p_nes').val(), nombre_en: $('#p_nen').val(), desc_es: $('#p_des').val(), desc_en: $('#p_den').val() }) })
+      .done(function () { bootstrap.Modal.getInstance('#modalProd').hide(); cargarProductos(); })
+      .fail(function (x) {
+        const k = (x.responseJSON && x.responseJSON.error) || 'err_generico';
+        $('#msgProd').html('<div class="alert alert-danger">' + esc(t(k)) + '</div>');
+      });
+  });
+}, 'administrador');
+</script>
+</body>
+</html>
